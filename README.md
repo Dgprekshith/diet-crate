@@ -2,6 +2,8 @@
 
 A static website made of plain HTML, CSS and JavaScript. It needs no server, database or build step. Customers add crates to a cart and send the order to your WhatsApp number.
 
+A React + Vite version of the site (with `/book`, `/about` and `/admin` pages) lives in `app/`. See [app/README.md](app/README.md) for running it and deploying to Firebase Hosting.
+
 ## What is in this folder
 
 | File | What it does |
