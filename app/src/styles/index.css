@@ -1,0 +1,4 @@
+/* style.css is the original site stylesheet, unchanged. It sits in a cascade layer so the
+   admin dashboard (layer "admin") can fully isolate itself from it. */
+@layer site, pages, admin;
+@import "./style.css" layer(site);

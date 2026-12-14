@@ -1,0 +1,35 @@
+/* Admin dashboard styles, ported from admin.html. The first rule resets everything inherited from the
+   storefront stylesheet (layer "site") so the dashboard looks exactly like the original page. */
+@layer admin {
+  .admin-root, .admin-root * { all: revert; }
+  .admin-root *, .admin-root *::before, .admin-root *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  .admin-root { display: block; box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; background: #f4f6f9; color: #1a1a2e; min-height: 100vh; font-size: 16px; line-height: normal; }
+  .admin-root .login { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #2b7a4b; }
+  .admin-root .login-box { background: #fff; padding: 2.5rem 2rem; border-radius: 14px; width: 100%; max-width: 360px; text-align: center; box-shadow: 0 8px 32px rgba(0,0,0,.18); }
+  .admin-root .login-box h1 { color: #2b7a4b; margin-bottom: 1.2rem; font-size: 1.5rem; }
+  .admin-root .login-box input { width: 100%; padding: .8rem 1rem; border: 1.5px solid #ccc; border-radius: 8px; font-size: 1rem; margin-bottom: 1rem; }
+  .admin-root .login-box button { width: 100%; padding: .85rem; background: #2b7a4b; color: #fff; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+  .admin-root .login-box button:hover { background: #236040; }
+  .admin-root .login-box .err { color: red; font-size: .85rem; margin-top: .5rem; }
+  .admin-root header { background: #2b7a4b; color: #fff; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+  .admin-root header h1 { font-size: 1.3rem; }
+  .admin-root header button { background: rgba(255,255,255,.2); color: #fff; border: none; padding: .5rem 1.2rem; border-radius: 6px; cursor: pointer; font-size: .9rem; }
+  .admin-root .stats { display: flex; gap: 1.2rem; padding: 1.5rem 2rem; flex-wrap: wrap; }
+  .admin-root .stat { background: #fff; border-radius: 10px; padding: 1.2rem 1.8rem; flex: 1; min-width: 140px; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+  .admin-root .stat .num { font-size: 2rem; font-weight: 700; color: #2b7a4b; }
+  .admin-root .stat .lbl { font-size: .82rem; color: #666; margin-top: .2rem; }
+  .admin-root .filters { display: flex; gap: .8rem; padding: 0 2rem 1rem; flex-wrap: wrap; align-items: center; }
+  .admin-root .filters input, .admin-root .filters select { padding: .5rem .9rem; border: 1.5px solid #ccc; border-radius: 7px; font-size: .9rem; }
+  .admin-root .filters button { padding: .5rem 1.1rem; background: #2b7a4b; color: #fff; border: none; border-radius: 7px; cursor: pointer; font-size: .9rem; }
+  .admin-root .table-wrap { overflow-x: auto; padding: 0 2rem 2rem; }
+  .admin-root table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+  .admin-root th { background: #2b7a4b; color: #fff; padding: .75rem 1rem; text-align: left; font-size: .85rem; font-weight: 600; }
+  .admin-root td { padding: .7rem 1rem; font-size: .88rem; border-bottom: 1px solid #f0f0f0; }
+  .admin-root tr:last-child td { border-bottom: none; }
+  .admin-root tr:hover td { background: #f9fffe; }
+  .admin-root .badge { display: inline-block; padding: .2rem .6rem; border-radius: 20px; font-size: .75rem; font-weight: 600; }
+  .admin-root .badge.paid { background: #d4edda; color: #155724; }
+  .admin-root .badge.pending { background: #fff3cd; color: #856404; }
+  .admin-root .loading { text-align: center; padding: 3rem; color: #888; }
+  @media (max-width: 600px) { .admin-root .stats { flex-direction: column; } .admin-root .filters { flex-direction: column; } }
+}
