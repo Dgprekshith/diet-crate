@@ -26,8 +26,10 @@ export async function saveOrder(order) {
   try {
     const { db, fs } = await getDb();
     await fs.addDoc(fs.collection(db, "orders"), { ...order, createdAt: fs.serverTimestamp() });
+    return true;
   } catch (e) {
     console.warn("Order save failed", e);
+    return false;
   }
 }
 

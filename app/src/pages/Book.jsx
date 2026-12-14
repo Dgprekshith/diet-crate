@@ -96,7 +96,7 @@ export default function Book() {
         name: customerName,
         location: loc,
         onSuccess: async (response) => {
-          await saveOrder({
+          const saved = await saveOrder({
             customerName,
             location: loc,
             amountINR: total,
@@ -108,6 +108,7 @@ export default function Book() {
             notes: note.trim(),
           });
           alert("Payment successful! Payment ID: " + response.razorpay_payment_id);
+          if (!saved) setStatus("Your payment went through, but we could not record your booking. Please send your order on WhatsApp with Payment ID " + response.razorpay_payment_id + ".");
         },
       });
     } catch (err) {
