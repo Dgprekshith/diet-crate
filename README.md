@@ -1,172 +1,123 @@
-# Diet Crate Website
+# Diet Crate
 
-A static website made of plain HTML, CSS and JavaScript. It needs no server, database or build step. Customers add crates to a cart and send the order to your WhatsApp number.
+Meal-crate ordering site for Bangalore IT parks.
 
-A React + Vite version of the site (with `/book`, `/about` and `/admin` pages) lives in `app/`. See [app/README.md](app/README.md) for running it and deploying to Firebase Hosting.
+- **Website:** React + Vite (`src/`). Hosted on **Firebase Hosting** (project `diet-crate`).
+- **Orders:** saved to **Cloud Firestore** (`orders` collection) when a customer pays.
+- **Payments:** dummy (test) checkout by default. Add a Razorpay key to switch to real Razorpay.
+- **Admin panel (`/admin`):** sign-in with **Firebase Authentication**, data from the **Node.js + Express API** in `server/` (orders list, status updates, **Download Excel**).
+- **About us:** floating button on every page that opens a panel with the brand story, kitchen photos and what we serve.
 
-## What is in this folder
+```
+Customer ──> Firebase Hosting (React site) ──> Firestore: create order (rules allow create only)
+Admin ─────> /admin ── Firebase Auth sign-in ──> Express API (server/) ──> Firestore (read / update / Excel export)
+GitHub ────> push to main ──> GitHub Actions ──> build ──> Firebase Hosting
+```
 
-| File | What it does |
+## Folder layout
+
+| Path | What it is |
 |---|---|
-| `index.html` | All page content: crates, prices, plans, sample menu, IT parks, footer. Edit text and prices here |
-| `js/config.js` | Your WhatsApp number, footer phone and email, Google Analytics ID |
-| `js/main.js` | Cart, WhatsApp links, enquiry form, mobile menu. Normally no edits needed |
-| `css/style.css` | Colours, fonts and layout. Colours are at the top under `:root` |
-| `img/` | The five food photos |
-| `vercel.json` | Vercel configuration for clean URLs and static routing |
-| `favicon.svg`, `robots.txt` | Browser tab icon, search engine permission |
-
-## How everything connects
-
-```
-Visitor -> Website (hosted on Vercel)
-             |-- Add to cart / Order buttons / enquiry form -> opens WhatsApp with your number and a ready message
-             |-- Google Analytics (optional) -> counts visits, cart adds and WhatsApp clicks
-```
-
-Nothing is stored on a server. The cart is kept in the visitor's own browser. You receive orders as normal WhatsApp messages and confirm delivery and payment in that chat.
+| `src/` | React site. Content (crates, prices, plans, menu, brand story) is in `src/data/catalog.js` |
+| `src/data/gallery.js` | Photos / videos for the About us panel |
+| `public/img/` | Food photos. Add restaurant/kitchen photos to `public/gallery/` |
+| `server/` | Express API (`app.js`). `local.js` runs it as a normal Node server, `index.js` exports it as a Cloud Function |
+| `firebase.json`, `.firebaserc` | Firebase Hosting / Firestore / Functions config for project `diet-crate` |
+| `firestore.rules` | Security rules: the website may only **create** orders; nobody can read them from the browser |
+| `.github/workflows/` | Auto-deploy to Firebase Hosting (live on `main`, preview URL on every PR) |
 
 ---
 
-## Before you go live: replace these placeholders
+## 1. One-time Firebase setup (console.firebase.google.com → project `diet-crate`)
 
-1. **WhatsApp number** in `js/config.js`. Until you add it, WhatsApp buttons open WhatsApp without your number, so orders will not reach you.
-2. **Footer phone and email.** The footer shows `+91 99999 99999` and `hello@dietcrate.in`, which are placeholders. Set `phoneDisplay` and `email` in `js/config.js`.
-3. **Prices.** Per-crate prices (249, 289, 329, 269) and the plan prices (1,199 and 4,799) are sample values. In `index.html`, change the number you see on the page and the matching `data-price="..."` on each "Add to cart" button. Both must match, because the cart uses `data-price`.
-4. **Claims you must confirm are true:** "0 preservatives", "Dietician-approved", "Free delivery to IT parks", "Save 400 / month", "Bonus dessert on Fridays", "Dietician consult", and the six IT Park names listed in the For IT Parks section. Delete or change anything you do not offer.
-5. **Photos.** The photos in `img/` were cut from your design screenshots, so they are small and some are cropped. Replace them with your own food photos (at least 1200 px wide for `hero.jpg`, 800 px wide for the others), keeping the same file names. Compress to under 200 KB each.
-6. **Calories and sample menu.** Check the calorie ranges and weekly menu against what you actually cook.
+1. **Add a web app:** Project settings → General → Your apps → **Add app → Web**. Copy the config values (`apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId`, `appId`).
+2. **Firestore:** Build → Firestore Database → **Create database** → production mode → region `asia-south1 (Mumbai)`.
+3. **Authentication (admin login):**
+   1. Build → Authentication → **Get started**.
+   2. Sign-in method → **Email/Password** → Enable → Save.
+   3. Users → **Add user** → enter your admin email and a strong password.
+   4. Put that email in `ADMIN_EMAILS` for the API (step 4). Only listed emails can open the admin panel. Anyone else who signs in gets "This account is not an admin".
+   5. Forgot the password? Use **Forgot password?** on `/admin`, or reset it in the Users list.
+   6. Authentication → Settings → **Authorized domains**: add your custom domain later (the `*.web.app` and `localhost` domains are already there).
+4. **Install the Firebase CLI on your computer** (needs Node.js 20+):
+   ```bash
+   npm install -g firebase-tools
+   firebase login
+   ```
+5. **Deploy the Firestore rules** (run again whenever `firestore.rules` changes):
+   ```bash
+   firebase deploy --only firestore
+   ```
 
-## Step 1. Edit your details
+## 2. Run it on your computer
 
-Open `js/config.js` in Notepad or VS Code:
-
-```js
-whatsapp: "919812345678",      // digits only, country code first, no + or spaces
-phoneDisplay: "+91 98123 45678",
-email: "hello@yourdomain.in",
-gaId: ""                       // fill in after Step 4
+```bash
+npm install
+cp .env.example .env.local          # paste the Firebase web config values from step 1.1
+npm run dev                          # site on http://localhost:5173
 ```
 
-Save the file.
+The admin panel also needs the API running (second terminal):
 
-## Step 2. Preview on your computer (Windows PowerShell)
-
-Double-click `index.html` to open it, or serve it like a real website:
-
-```powershell
-cd C:\path\to\diet-crate-website
-python -m http.server 8080
+```bash
+cd server
+npm install
+cp .env.example .env                 # set ADMIN_EMAILS
+# credentials for local runs: Firebase console > Project settings > Service accounts > Generate new private key
+export GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json   # never commit this file
+npm run dev                          # API on http://localhost:8787 (Vite forwards /api to it)
 ```
 
-Open http://localhost:8080 and press Ctrl+C in PowerShell to stop. If `python` is not found, use `py -m http.server 8080`.
+**Testing without touching real data:** `npm run emulators` starts local Auth + Firestore emulators. Set `VITE_USE_EMULATORS=true` in `.env.local`, and run the API with
+`FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 ADMIN_EMAILS=you@example.com npm run dev` (no service account needed).
 
-Check this list: all menu links scroll to the right section, **Add to cart** updates the cart count, the cart totals are right, **Send order on WhatsApp** opens WhatsApp with your number, and the enquiry form prepares a message. Also look at it on your phone.
+## 3. Connect GitHub to Firebase (auto-deploy)
 
-## Step 3. Put it online with Vercel (free)
+The workflows in `.github/workflows/` are already in the repo. They need one secret and a few variables:
 
-You have two easy ways to deploy to Vercel:
-
-### Option A: GitHub (Recommended - Automatic deployments)
-
-1. Create a free account at [vercel.com](https://vercel.com) if you haven't already.
-2. Push your project to GitHub:
-   ```powershell
-   cd C:\path\to\diet-crate-website
-   git init 
-   git add .
-   git commit -m "Diet Crate website"
-   git branch -M main
-   git remote add origin https://github.com/YOUR-USERNAME/diet-crate.git
-   git push -u origin main
+1. **Service account secret (recommended way):** on your computer, in this repo folder, run
+   ```bash
+   firebase init hosting:github
    ```
-3. In your Vercel Dashboard, click **Add New...** > **Project**.
-4. Import your `diet-crate` repository.
-5. In the configuration:
-   - **Framework Preset**: Select **Other** (it's a plain static site).
-   - **Root Directory**: Leave as `./` (or select the project subfolder if nested).
-   - **Build Command** & **Output Directory**: Leave empty / default.
-6. Click **Deploy**. Vercel will build and assign you a live URL (e.g., `diet-crate.vercel.app`).
-   *Every future commit pushed to GitHub will automatically trigger a new deployment!*
+   Choose repo `Dgprekshith/diet-crate`. The CLI creates a service account and saves it as the GitHub secret **`FIREBASE_SERVICE_ACCOUNT_DIET_CRATE`**. When it asks to overwrite the workflow files, `firebase.json` or to set up a build script, answer **No** (they are already configured).
 
----
+   *Manual alternative:* Google Cloud console → IAM → Service accounts → create one with the **Firebase Hosting Admin** and **API Keys Viewer** roles → Keys → Add key (JSON). Then GitHub repo → Settings → Secrets and variables → Actions → **New repository secret** named `FIREBASE_SERVICE_ACCOUNT_DIET_CRATE`, value = the whole JSON file.
+2. **Build variables:** GitHub repo → Settings → Secrets and variables → Actions → **Variables** tab → add
+   `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID` (Firebase web config values, these are public),
+   and optionally `VITE_API_URL`, `VITE_RAZORPAY_KEY`, `VITE_GA_ID`, `VITE_WHATSAPP`, `VITE_PHONE_DISPLAY`, `VITE_EMAIL`.
+3. Push / merge to `main` → the **Deploy to Firebase Hosting on merge** action builds and publishes to `https://diet-crate.web.app`. Every pull request gets its own preview URL posted as a PR comment.
 
-### Option B: Deploy directly using Vercel CLI
+Manual deploy from your computer at any time: `npm run build && firebase deploy --only hosting`.
 
-1. Install Vercel CLI (requires Node.js / npm):
-   ```powershell
-   npm install -g vercel
-   ```
-2. In PowerShell, navigate to your project directory and run:
-   ```powershell
-   cd C:\path\to\diet-crate-website
-   vercel
-   ```
-3. Follow the CLI prompts to log in and deploy.
-4. For production deployment:
-   ```powershell
-   vercel --prod
-   ```
+## 4. Where the Express API runs
 
-## Step 4. Connect Google Analytics (optional)
+Firebase can only run Express (Cloud Functions) on the **Blaze** (pay-as-you-go) plan. The code is the same either way:
 
-1. Create a GA4 property at https://analytics.google.com and add a **Web** data stream for your site.
-2. Copy the Measurement ID (looks like `G-XXXXXXXXXX`) into `gaId` in `js/config.js`.
-3. Push to GitHub (or re-run `vercel --prod`), open your live site, and check **Reports > Realtime**.
+- **Free, now: Render** ([render.com](https://render.com), connects to GitHub too)
+  1. New → Web Service → pick this repo. Root directory `server`, build `npm install`, start `npm start`.
+  2. Environment: `ADMIN_EMAILS=you@example.com` and `FIREBASE_SERVICE_ACCOUNT=<the service account JSON on one line>`.
+  3. Set the GitHub variable `VITE_API_URL` to the Render URL (e.g. `https://diet-crate-api.onrender.com`) and redeploy the site.
+  The free instance sleeps when idle, so the first admin load after a break takes ~30 s.
+- **Later, on Blaze: Firebase Functions**
+  1. `cp server/.env.example server/.env` and set `ADMIN_EMAILS`.
+  2. In `firebase.json`, add this rewrite **before** the `"**"` one:
+     `{ "source": "/api/**", "function": { "functionId": "api", "region": "asia-south1" } }`
+  3. `firebase deploy --only functions,hosting` and remove the `VITE_API_URL` variable (the API is then on the same site).
 
-The site already sends these events, which match your success metrics:
+## 5. Orders in Microsoft Excel
 
-| Event | When it fires |
-|---|---|
-| `whatsapp_click` | Any WhatsApp button is clicked |
-| `add_to_cart` | A crate is added to the cart |
-| `whatsapp_order` | Someone sends a cart order to WhatsApp |
-| `enquiry_prepared` | Someone fills in the contact form |
+On `/admin`, **⬇ Download Excel** exports every order to an `.xlsx` file (date, customer, location, items, plan, Jain, amount, status, payment ID, notes) with a filterable header. Open it in Excel, or save it to OneDrive to share with your team.
 
-In GA4 open **Admin > Events** and mark `whatsapp_order` and `enquiry_prepared` as key events. If your audience needs a cookie notice, add one before turning analytics on.
+Want a sheet in Excel Online that updates by itself? That is a later add-on: register an app in Microsoft Entra (Azure), give it Microsoft Graph `Files.ReadWrite`, and have the API append a row to a workbook on OneDrive after each order. It needs a Microsoft 365 account and the API running on Blaze or Render.
 
-## Step 5. Connect your own domain
+## 6. Payments
 
-1. Buy a domain from any domain registrar (e.g. GoDaddy, Namecheap, Google Domains/Squarespace).
-2. In your Vercel project dashboard, go to **Settings** > **Domains**.
-3. Enter your domain (e.g. `dietcrate.in` or `www.dietcrate.in`) and click **Add**.
-4. Vercel will provide DNS records (an `A` record or `CNAME` record) to add at your domain provider.
-5. Once DNS propagates, Vercel automatically generates and Renews free SSL/TLS certificates.
-6. In `index.html`, find the comment near the top that starts "After you have a domain" and add the two tags it describes (canonical link and share image).
+- No `VITE_RAZORPAY_KEY` set → **dummy checkout** (UPI / Card / Netbanking screens, "Pay" succeeds, "Simulate failed payment" fails). Orders are saved with `paymentMode: "test"` and a `pay_TEST…` id. No money moves.
+- Set `VITE_RAZORPAY_KEY=rzp_test_…` to try real Razorpay test mode, then `rzp_live_…` to go live. Before going live, add server-side order creation and signature verification to the API.
 
-## Step 6. Basic search visibility
+## 7. Changing content
 
-- Edit the `<title>` and `description` near the top of `index.html` if your wording changes.
-- Add the site to Google Search Console (https://search.google.com/search-console) and request indexing of the home page.
-- Create a Google Business Profile for your Bangalore service area.
-
-## Changing content
-
-- **Crate details, prices, plans, menu table:** edit `index.html`. Each crate is one `<article class="crate">` block, so copy one to add a crate. Give its button a new `data-add` id, `data-name` and `data-price`.
-- **Colours:** edit the variables at the top of `css/style.css`. Each crate's accent colour is the `--c` value on its card.
-- **Fonts:** Outfit and Work Sans load from Google Fonts. If a visitor blocks them, the site falls back to system fonts and still works.
-
-## How the cart and forms work
-
-- The cart saves in the visitor's browser, so it survives a page refresh but is not shared between devices.
-- **Send order on WhatsApp** needs a name and an office or IT Park. It opens WhatsApp with the crates, quantities and estimated total already typed. The visitor must press send inside WhatsApp.
-- The totals are estimates from the prices on the page. Because there is no server, anyone could change prices in their own browser, so always confirm the final amount and delivery charge in the WhatsApp chat before accepting payment.
-- The contact form does not store or email anything. It prepares a WhatsApp message and shows an **Open WhatsApp** button.
-- There is no online payment and no order database. If you later want UPI payment, order records in Google Sheets, or a staff dashboard, that needs a backend and can be built as a second phase.
-
-## Limits to know about
-
-- Vercel's Hobby (free) plan has generous limits for static websites, fast global edge caching, and automated HTTPS.
-- Search engines read the page text directly, but ranking depends on your content, domain age and links.
-- Calorie ranges are approximate. The site tells customers to mention allergies when ordering.
-
-## Troubleshooting
-
-| Problem | Fix |
-|---|---|
-| WhatsApp opens but no contact is selected | `whatsapp` in `js/config.js` is empty, or contains `+`, spaces or dashes |
-| Page looks unstyled online | Check that `css/`, `js/`, and `img/` folders are included in the repository / root directory |
-| Changes do not show | Hard refresh with Ctrl+F5, or wait a minute for Vercel's edge cache to refresh |
-| Cart total does not match the price shown | The `data-price` on the button and the visible price in `index.html` are different |
-| Analytics shows nothing | Check the ID format, redeploy, and switch off ad blockers while testing |
-| Custom domain stays pending | Check the DNS A/CNAME records in your domain registrar's control panel |
+- **Crates, prices, plans, menu, IT parks, brand story:** `src/data/catalog.js`.
+- **About panel photos:** put files in `public/gallery/` and list them in `src/data/gallery.js` (`{ src: "/gallery/kitchen-1.jpg", caption: "Morning prep" }`). YouTube links and `.mp4` files work in `videos`.
+- **WhatsApp number, phone, email:** `.env.local` / GitHub variables (`VITE_WHATSAPP`, `VITE_PHONE_DISPLAY`, `VITE_EMAIL`).
+- **Colours / fonts:** top of `src/styles/style.css`.
