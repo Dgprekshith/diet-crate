@@ -126,7 +126,7 @@ export default function Admin() {
   }
 
   const stats = useMemo(() => {
-    const paid = orders.filter((o) => REVENUE_STATUSES.includes(o.status));
+    const paid = orders.filter((o) => REVENUE_STATUSES.includes(o.status) && o.paymentMode !== "test");
     const rev = paid.reduce((s, o) => s + (Number(o.amountINR) || 0), 0);
     const today = new Date().toDateString();
     return {
@@ -184,8 +184,8 @@ export default function Admin() {
       <div className="stats">
         <div className="stat"><div className="num">{loaded ? stats.total : "—"}</div><div className="lbl">Total Orders</div></div>
         <div className="stat"><div className="num">{loaded ? stats.today : "—"}</div><div className="lbl">Orders Today</div></div>
-        <div className="stat"><div className="num">{loaded ? stats.revenue : "—"}</div><div className="lbl">Revenue (paid orders)</div></div>
-        <div className="stat"><div className="num">{loaded ? stats.paid : "—"}</div><div className="lbl">Paid Orders</div></div>
+        <div className="stat"><div className="num">{loaded ? stats.revenue : "—"}</div><div className="lbl">Revenue (live payments)</div></div>
+        <div className="stat"><div className="num">{loaded ? stats.paid : "—"}</div><div className="lbl">Paid Orders (live)</div></div>
       </div>
 
       <div className="filters">
