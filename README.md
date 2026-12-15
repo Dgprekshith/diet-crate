@@ -84,7 +84,7 @@ The workflows in `.github/workflows/` are already in the repo. They need one sec
    *Manual alternative:* Google Cloud console → IAM → Service accounts → create one with the **Firebase Hosting Admin** and **API Keys Viewer** roles → Keys → Add key (JSON). Then GitHub repo → Settings → Secrets and variables → Actions → **New repository secret** named `FIREBASE_SERVICE_ACCOUNT_DIET_CRATE`, value = the whole JSON file.
 2. **Build variables:** GitHub repo → Settings → Secrets and variables → Actions → **Variables** tab → add
    `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID` (Firebase web config values, these are public),
-   and optionally `VITE_API_URL`, `VITE_RAZORPAY_KEY`, `VITE_GA_ID`.
+   and optionally `VITE_API_URL`, `VITE_RAZORPAY_KEY`, `VITE_GA_ID`, `VITE_WHATSAPP`, `VITE_PHONE_DISPLAY`, `VITE_EMAIL`.
 3. Push / merge to `main` → the **Deploy to Firebase Hosting on merge** action builds and publishes to `https://diet-crate.web.app`. Every pull request gets its own preview URL posted as a PR comment.
 
 Manual deploy from your computer at any time: `npm run build && firebase deploy --only hosting`.
