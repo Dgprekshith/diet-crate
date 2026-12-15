@@ -29,7 +29,7 @@ async function requireAdmin(req, res, next) {
   if (!match) return res.status(401).json({ error: "Sign in required." });
   let user;
   try {
-    user = await getAuth().verifyIdToken(match[1]);
+    user = await getAuth().verifyIdToken(match[1], true);
   } catch {
     return res.status(401).json({ error: "Session expired. Please sign in again." });
   }
