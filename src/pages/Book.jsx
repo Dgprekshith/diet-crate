@@ -172,7 +172,7 @@ export default function Book() {
                 <legend>2. Your details</legend>
                 <div className="book-fields">
                   <label htmlFor="b-name">Your name
-                    <input id="b-name" ref={nameRef} autoComplete="name" value={name} onChange={(e) => { setName(e.target.value); setErrors((x) => ({ ...x, name: "" })); }} />
+                    <input id="b-name" ref={nameRef} autoComplete="name" maxLength={100} value={name} onChange={(e) => { setName(e.target.value); setErrors((x) => ({ ...x, name: "" })); }} />
                     <span className="err" hidden={!errors.name}>{errors.name}</span>
                   </label>
                   <div className="row2">
@@ -184,12 +184,12 @@ export default function Book() {
                       </select>
                     </label>
                     <label htmlFor="b-office">Office details
-                      <input id="b-office" ref={officeRef} autoComplete="organization" placeholder="Company, tower, floor" value={office} onChange={(e) => { setOffice(e.target.value); setErrors((x) => ({ ...x, loc: "" })); }} />
+                      <input id="b-office" ref={officeRef} maxLength={150} autoComplete="organization" placeholder="Company, tower, floor" value={office} onChange={(e) => { setOffice(e.target.value); setErrors((x) => ({ ...x, loc: "" })); }} />
                     </label>
                   </div>
                   <span className="err" hidden={!errors.loc}>{errors.loc}</span>
                   <label htmlFor="b-note">Notes (optional)
-                    <textarea id="b-note" placeholder="Allergies, delivery time, start date" value={note} onChange={(e) => setNote(e.target.value)} />
+                    <textarea id="b-note" maxLength={1000} placeholder="Allergies, delivery time, start date" value={note} onChange={(e) => setNote(e.target.value)} />
                   </label>
                   <label className="check-label" htmlFor="b-jain">
                     <input type="checkbox" id="b-jain" checked={jain} onChange={(e) => setJain(e.target.checked)} />
