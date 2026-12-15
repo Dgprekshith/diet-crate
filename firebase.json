@@ -1,45 +1,12 @@
 {
   "hosting": {
     "public": "dist",
-    "ignore": [
-      "firebase.json",
-      "**/.*",
-      "**/node_modules/**"
-    ],
-    "rewrites": [
-      {
-        "source": "**",
-        "destination": "/index.html"
-      }
-    ],
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "rewrites": [{ "source": "**", "destination": "/index.html" }],
     "headers": [
-      {
-        "source": "/assets/**",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "public, max-age=31536000, immutable"
-          }
-        ]
-      },
-      {
-        "source": "**/*.@(jpg|jpeg|png|webp|gif|svg|mp4|webm)",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "public, max-age=86400"
-          }
-        ]
-      },
-      {
-        "regex": "^/[^.]*$",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache"
-          }
-        ]
-      }
+      { "source": "/assets/**", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+      { "source": "**/*.@(jpg|jpeg|png|webp|gif|svg|mp4|webm)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] },
+      { "regex": "^/[^.]*$", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
     ]
   },
   "firestore": {
@@ -47,30 +14,13 @@
     "indexes": "firestore.indexes.json"
   },
   "functions": [
-    {
-      "source": "server",
-      "codebase": "default",
-      "ignore": [
-        "node_modules",
-        ".git",
-        "*.local",
-        ".env.example"
-      ]
-    }
+    { "source": "server", "codebase": "default", "ignore": ["node_modules", ".git", "*.local", ".env.example"] }
   ],
   "emulators": {
-    "auth": {
-      "port": 9099
-    },
-    "firestore": {
-      "port": 8080
-    },
-    "hosting": {
-      "port": 5000
-    },
-    "ui": {
-      "enabled": false
-    },
+    "auth": { "port": 9099 },
+    "firestore": { "port": 8080 },
+    "hosting": { "port": 5000 },
+    "ui": { "enabled": false },
     "singleProjectMode": true
   }
 }
