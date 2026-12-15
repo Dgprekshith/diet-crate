@@ -35,6 +35,7 @@ export default function Book() {
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("");
   const [checkout, setCheckout] = useState(null);
+  const [saving, setSaving] = useState(false);
   const nameRef = useRef(null);
   const parkRef = useRef(null);
   const officeRef = useRef(null);
@@ -87,7 +88,9 @@ export default function Book() {
 
   async function recordPayment(order, response) {
     const paymentId = response.razorpay_payment_id;
-    const saved = await saveOrder({ ...order, paymentId, paymentMode, status: "paid" });
+    setSaving(true);
+    setStatus("Payment received. Saving your booking…");
+    const saved = await saveOrder({ ...order, paymentId, paymentMode, status: "paid" }).finally(() => setSaving(false));
     track("purchase", { value: order.amountINR, currency: "INR", transaction_id: paymentId });
     if (saved) {
       clear();
@@ -234,7 +237,7 @@ export default function Book() {
 
               <button className="btn btn-wa btn-block" type="button" onClick={sendWhatsApp} disabled={!count}><Icon name="chat" />Send order on WhatsApp</button>
               {!isQuote && (
-                <button className="btn btn-solid btn-block" type="button" onClick={payNow} disabled={!count} style={{ background: "#2b7a4b" }}>💳 Pay Now{isDummyPayment ? " (test)" : " with Razorpay"}</button>
+                <button className="btn btn-solid btn-block" type="button" onClick={payNow} disabled={!count || saving} style={{ background: "#2b7a4b" }}>💳 Pay Now{isDummyPayment ? " (test)" : " with Razorpay"}</button>
               )}
               <button className="link-btn" type="button" onClick={clear} hidden={!count}>Clear cart</button>
               <p className="cart-status" role="status" hidden={!status}>{status}</p>
