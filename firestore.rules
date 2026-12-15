@@ -1,0 +1,32 @@
+rules_version = '2';
+
+// Customers can only create new orders from the website.
+// Reading and updating orders happens through the Express admin API (firebase-admin bypasses these rules).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /orders/{orderId} {
+      allow create: if isValidOrder(request.resource.data);
+      allow read, update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidOrder(o) {
+      return o.keys().hasOnly(['customerName', 'location', 'amountINR', 'paymentId', 'paymentMode', 'status', 'items', 'plan', 'jain', 'notes', 'createdAt'])
+        && o.keys().hasAll(['customerName', 'location', 'amountINR', 'status', 'createdAt'])
+        && o.customerName is string && o.customerName.size() > 0 && o.customerName.size() <= 100
+        && o.location is string && o.location.size() > 0 && o.location.size() <= 200
+        && o.amountINR is number && o.amountINR >= 0 && o.amountINR <= 1000000
+        && o.status in ['paid', 'pending']
+        && o.createdAt == request.time
+        && (!('paymentId' in o) || (o.paymentId is string && o.paymentId.size() <= 100))
+        && (!('paymentMode' in o) || o.paymentMode in ['test', 'live'])
+        && (!('items' in o) || (o.items is string && o.items.size() <= 1000))
+        && (!('plan' in o) || (o.plan is string && o.plan.size() <= 100))
+        && (!('jain' in o) || o.jain is bool)
+        && (!('notes' in o) || (o.notes is string && o.notes.size() <= 1000));
+    }
+  }
+}

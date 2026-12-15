@@ -1,0 +1,22 @@
+{
+  "name": "diet-crate-server",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Express API for the Diet Crate admin panel (orders, status updates, Excel export).",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": "20"
+  },
+  "scripts": {
+    "start": "node local.js",
+    "dev": "node --watch local.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "exceljs": "^4.4.0",
+    "express": "^4.22.3",
+    "firebase-admin": "^12.7.0",
+    "firebase-functions": "^5.1.1"
+  }
+}
