@@ -1,0 +1,40 @@
+# Builds the site and deploys it to the live Firebase Hosting site on every push to main.
+name: Deploy to Firebase Hosting on merge
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+    env:
+      HAS_FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DIET_CRATE != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_RAZORPAY_KEY: ${{ vars.VITE_RAZORPAY_KEY }}
+          VITE_GA_ID: ${{ vars.VITE_GA_ID }}
+      - name: Deploy to Firebase Hosting (live)
+        if: env.HAS_FIREBASE_SA == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DIET_CRATE }}
+          channelId: live
+          projectId: diet-crate
+      - name: Deploy skipped
+        if: env.HAS_FIREBASE_SA != 'true'
+        run: echo "::warning::Add the FIREBASE_SERVICE_ACCOUNT_DIET_CRATE repository secret to enable deploys (see README)."
